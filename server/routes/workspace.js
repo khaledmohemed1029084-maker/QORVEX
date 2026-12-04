@@ -6,7 +6,7 @@ import express from 'express';
 import { badRequest, notFound, requireFields, clampInt } from '../lib/http.js';
 import { owned } from '../middleware/auth.js';
 import { extractText, summarize, searchInText, SUPPORTED_EXTENSIONS } from '../services/extract.js';
-import { profile, aggregate, filterRows } from '../services/analyst.js';
+import { profile, aggregate, filterRows, parseDelimited, detectDelimiter } from '../services/analyst.js';
 import { config } from '../config.js';
 
 const TASK_STATUSES = ['todo', 'doing', 'blocked', 'done'];
@@ -105,7 +105,7 @@ export function workspaceRoutes({ store, auth }) {
     const missing = requireFields(req.body, ['title']);
     if (missing.length) return badRequest(res, `Missing required field(s): ${missing.join(', ')}.`);
     const projectId = req.body.projectId || null;
-    if (projectId && !owned(store, 'projects', projectId, req.user.id)) return badRequest(res, 'Unknown project for this account.');
+    if (projectId && !owned(store, 'projects', projectId, req.user.id)) return notFound(res, 'Unknown project for this account.');
     const task = store.insert('tasks', {
       userId: req.user.id,
       projectId,
@@ -192,15 +192,18 @@ export function workspaceRoutes({ store, auth }) {
         message: `File exceeds the ${Math.round(config.maxUploadBytes / 1024)} KB limit.`,
       });
     }
-    const { text, meta } = extractText({ name: req.body.name, mime: req.body.mime || '', dataBase64: req.body.dataBase64 });
+    const { text, meta, extension } = extractText({ name: req.body.name, mime: req.body.mime || '', dataBase64: req.body.dataBase64 });
     const digest = summarize(text, { maxSentences: 6 });
+    const tabular = ['csv', 'tsv'].includes(extension) || /csv|tab-separated/i.test(String(req.body.mime || ''));
+    const parsed = tabular ? parseDelimited(text, extension === 'tsv' ? '\t' : detectDelimiter(text)) : null;
+    const table = parsed && parsed.header.length ? { header: parsed.header, rows: parsed.rows.slice(0, 5000) } : null;
     const document = store.insert('documents', {
       userId: req.user.id,
       name: String(req.body.name).slice(0, 200),
       mime: String(req.body.mime || '').slice(0, 120),
       sizeBytes: estimated,
       text,
-      meta,
+      meta: { ...meta, extension, table },
       digest,
       projectId: req.body.projectId && owned(store, 'projects', req.body.projectId, req.user.id) ? req.body.projectId : null,
     });

@@ -197,17 +197,19 @@ describe('documents and data analysis', () => {
     });
     assert.equal(upload.status, 201);
     const id = upload.body.document.id;
-    assert.equal(upload.body.document.characters, csv.length);
+    assert.equal(upload.body.document.meta.characters, csv.length);
 
     const detail = await call('owner', `/documents/${id}`);
     assert.equal(detail.status, 200);
-    assert.match(detail.body.document.summary, /product|widget/i);
+    assert.match(detail.body.document.digest.sentences.join(' '), /product|widget/i);
 
     const profile = await call('owner', `/documents/${id}/profile`);
     assert.equal(profile.status, 200);
     assert.ok(profile.body.profile.columns.length === 3);
     const revenue = profile.body.profile.columns.find((column) => column.name === 'revenue');
-    assert.equal(revenue.numeric.count, 3);
+    assert.equal(revenue.type, 'number');
+    assert.equal(revenue.count, 3);
+    assert.equal(revenue.max, 250);
 
     const found = await call('owner', `/documents/${id}/search?q=bolt`);
     assert.ok(found.body.hits.length >= 1);
@@ -311,7 +313,7 @@ describe('research and model providers', () => {
       body: { conversationId: conversation.body.conversation.id, message: 'Hello QORVEX' },
     });
     assert.equal(reply.status, 503);
-    assert.equal(reply.body.error, 'llm_not_configured');
+    assert.equal(reply.body.error, 'provider_not_configured');
 
     const detail = await call('owner', `/conversations/${conversation.body.conversation.id}`);
     const assistantTurns = (detail.body.messages || []).filter((message) => message.role === 'assistant');
@@ -368,7 +370,8 @@ describe('administration and security', () => {
 
     const allowed = await call('owner', '/admin/overview');
     assert.equal(allowed.status, 200);
-    assert.ok(allowed.body.counts.users >= 2);
+    assert.ok(allowed.body.users >= 2);
+    assert.ok(allowed.body.auditEvents >= 1);
 
     const audit = await call('owner', '/admin/audit');
     assert.ok(audit.body.events.length >= 1);
@@ -399,7 +402,7 @@ describe('administration and security', () => {
 
     const exported = await call('owner', '/auth/export');
     assert.equal(exported.status, 200);
-    assert.ok(exported.body.user.email === 'owner@example.com');
+    assert.equal(exported.body.account.email, 'owner@example.com');
     assert.ok(Array.isArray(exported.body.projects));
   });
 
