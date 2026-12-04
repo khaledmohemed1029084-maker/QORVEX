@@ -192,7 +192,8 @@ export function workspaceRoutes({ store, auth }) {
         message: `File exceeds the ${Math.round(config.maxUploadBytes / 1024)} KB limit.`,
       });
     }
-    const { text, meta, extension } = extractText({ name: req.body.name, mime: req.body.mime || '', dataBase64: req.body.dataBase64 });
+    const parsedText = extractText({ name: req.body.name, mime: req.body.mime || '', dataBase64: req.body.dataBase64 });
+    const { text, extension, characters, words, lines } = parsedText;
     const digest = summarize(text, { maxSentences: 6 });
     const tabular = ['csv', 'tsv'].includes(extension) || /csv|tab-separated/i.test(String(req.body.mime || ''));
     const parsed = tabular ? parseDelimited(text, extension === 'tsv' ? '\t' : detectDelimiter(text)) : null;
@@ -203,7 +204,7 @@ export function workspaceRoutes({ store, auth }) {
       mime: String(req.body.mime || '').slice(0, 120),
       sizeBytes: estimated,
       text,
-      meta: { ...meta, extension, table },
+      meta: { extension, characters, words, lines, table },
       digest,
       projectId: req.body.projectId && owned(store, 'projects', req.body.projectId, req.user.id) ? req.body.projectId : null,
     });

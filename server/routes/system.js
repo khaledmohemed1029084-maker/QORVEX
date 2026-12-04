@@ -74,11 +74,11 @@ export function systemRoutes({ store, auth }) {
       researchRuns: store.all('researchRuns').length,
       agentTasks: store.all('agentTasks').length,
       portfolios: store.all('portfolios').length,
-      auditEvents: store.all('auditLog').length,
+      auditEvents: store.all('auditLogs').length,
       storageBytes: store.stats?.().bytes ?? null,
       capabilities: capabilities(),
       recentAudit: store
-        .all('auditLog')
+        .all('auditLogs')
         .sort((a, b) => String(b.at).localeCompare(String(a.at)))
         .slice(0, 25),
     });
@@ -124,7 +124,7 @@ export function systemRoutes({ store, auth }) {
       .all('auditLog')
       .sort((a, b) => String(b.at).localeCompare(String(a.at)))
       .slice(0, limit);
-    res.json({ events, total: store.all('auditLog').length });
+    res.json({ events, total: store.all('auditLogs').length });
   });
 
   return router;

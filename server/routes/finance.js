@@ -148,6 +148,14 @@ export function financeRoutes({ store, auth }) {
     try {
       if (req.body.useMarketPrice) {
         const quote = await fetchQuote(req.body.symbol);
+        if (!quote.configured) {
+          return res.status(503).json({
+            error: 'market_not_configured',
+            message: `Live market data is not configured, so this trade cannot be priced from a real quote. ${quote.reason || ''}`.trim(),
+            requiredEnv: quote.requiredEnv || [],
+            fabricated: false,
+          });
+        }
         priceCents = quote.priceCents;
         priceSource = `${quote.source}:${quote.asOf}`;
       } else {
