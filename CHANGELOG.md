@@ -20,6 +20,12 @@ All notable changes to QORVEX AI are recorded here.
 - Feature-status registry (`GET /api/system/status`) and in-app dashboard that reports the real state of every capability.
 - 22 integration tests covering auth, isolation, documents, finance, research honesty, OMNIA, admin security and export.
 
+### Fixed
+- Feature-status dashboard now renders human-readable status labels (Available, Limited, Requires external connection, In development, Not supported) in English and Arabic instead of raw API keys, in the stat cards, status filter and per-feature pills.
+- Status counters read `summary.byStatus`, so the dashboard shows the real distribution (16 / 7 / 8 / 11 / 3) instead of zeros.
+- Added the missing `features.all` copy so the status filter no longer displays a translation key.
+- Dashboard capability summary uses the same translated labels rather than raw keys.
+
 ### Fixed during initial build
 - Feature registry consumers read `features` from a wrapper object, causing a 500 on the status endpoint.
 - Uploaded document metadata lost character/word/line counts because extraction returns them at the top level.
