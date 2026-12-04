@@ -14,7 +14,8 @@ export function systemRoutes({ store, auth }) {
   const router = express.Router();
 
   router.get('/system/status', (req, res) => {
-    const features = featureStatuses();
+    const registry = featureStatuses();
+    const features = registry.features;
     const counts = {};
     for (const feature of features) counts[feature.status] = (counts[feature.status] || 0) + 1;
     res.json({
@@ -32,16 +33,13 @@ export function systemRoutes({ store, auth }) {
   });
 
   router.get('/features', (req, res) => {
+    const registry = featureStatuses();
     res.json({
-      features: featureStatuses(),
-      statuses: STATUSES,
-      summary: {
-        total: featureStatuses().length,
-        byStatus: featureStatuses().reduce((acc, feature) => {
-          acc[feature.status] = (acc[feature.status] || 0) + 1;
-          return acc;
-        }, {}),
-      },
+      features: registry.features,
+      statuses: registry.statuses || STATUSES,
+      summary: { total: registry.total, byStatus: registry.summary },
+      generatedAt: registry.generatedAt,
+      capabilities: registry.capabilities,
     });
   });
 
