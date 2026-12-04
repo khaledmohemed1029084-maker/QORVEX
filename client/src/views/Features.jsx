@@ -42,6 +42,7 @@ export default function Features({ t, toast, language }) {
 
   const label = (feature) => (language === 'ar' && feature.nameAr ? feature.nameAr : feature.name);
   const statusLabel = (status) => featureStatusLabel(t, status);
+  const counts = summary?.byStatus || {};
   const detail = (feature) => (language === 'ar' && feature.detailAr ? feature.detailAr : feature.detail);
 
   return (
@@ -56,7 +57,7 @@ export default function Features({ t, toast, language }) {
       <div className="grid cols-5" style={{ marginBottom: 18 }}>
         {statuses.map((status) => (
           <div key={status} className="card stat">
-            <span className="value">{summary?.[status] ?? 0}</span>
+            <span className="value">{counts[status] ?? 0}</span>
             <span className="label">{statusLabel(status)}</span>
           </div>
         ))}

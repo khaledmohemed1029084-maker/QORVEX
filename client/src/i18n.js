@@ -183,6 +183,7 @@ export const dictionaries = {
       key: 'Key',
       capability: 'Capability',
       notes: 'Notes',
+      all: 'All statuses',
       status: {
         available: 'Available',
         limited: 'Limited',
@@ -407,6 +408,7 @@ export const dictionaries = {
       key: 'المفتاح',
       capability: 'الإمكانية',
       notes: 'ملاحظات',
+      all: 'كل الحالات',
       status: {
         available: 'متاح',
         limited: 'محدود',
