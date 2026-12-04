@@ -183,6 +183,13 @@ export const dictionaries = {
       key: 'Key',
       capability: 'Capability',
       notes: 'Notes',
+      status: {
+        available: 'Available',
+        limited: 'Limited',
+        requires_connection: 'Requires external connection',
+        in_development: 'In development',
+        not_supported: 'Not supported',
+      },
     },
     settings: {
       title: 'Settings',
@@ -400,6 +407,13 @@ export const dictionaries = {
       key: 'المفتاح',
       capability: 'الإمكانية',
       notes: 'ملاحظات',
+      status: {
+        available: 'متاح',
+        limited: 'محدود',
+        requires_connection: 'يتطلب اتصالاً خارجياً',
+        in_development: 'قيد التطوير',
+        not_supported: 'غير مدعوم',
+      },
     },
     settings: {
       title: 'الإعدادات',
