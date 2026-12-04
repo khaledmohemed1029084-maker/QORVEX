@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, formatDate } from '../api.js';
+import { featureStatusLabel } from '../labels.js';
 
 const QUICK = [
   { key: 'chat', labelKey: 'nav.chat' },
@@ -100,7 +101,7 @@ export default function Dashboard({ t, toast, user, status, refreshStatus, navig
             ))}
           </div>
           <div className="faint" style={{ marginTop: 14 }}>
-            {features ? `${features.summary?.total || 0} ${t('features.total').toLowerCase()} · ${Object.entries(features.summary?.byStatus || {}).map(([key, value]) => `${key}: ${value}`).join(' · ')}` : t('common.loading')}
+            {features ? `${features.summary?.total || 0} ${t('features.total').toLowerCase()} · ${Object.entries(features.summary?.byStatus || {}).map(([key, value]) => `${featureStatusLabel(t, key)}: ${value}`).join(' · ')}` : t('common.loading')}
           </div>
         </section>
       </div>
