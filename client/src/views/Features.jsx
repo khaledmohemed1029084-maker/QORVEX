@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
+import { featureStatusLabel } from '../labels.js';
 
 const TONES = {
   available: 'good',
@@ -40,6 +41,7 @@ export default function Features({ t, toast, language }) {
   }, [features, filter, query]);
 
   const label = (feature) => (language === 'ar' && feature.nameAr ? feature.nameAr : feature.name);
+  const statusLabel = (status) => featureStatusLabel(t, status);
   const detail = (feature) => (language === 'ar' && feature.detailAr ? feature.detailAr : feature.detail);
 
   return (
@@ -55,7 +57,7 @@ export default function Features({ t, toast, language }) {
         {statuses.map((status) => (
           <div key={status} className="card stat">
             <span className="value">{summary?.[status] ?? 0}</span>
-            <span className="label">{status.replace(/_/g, ' ')}</span>
+            <span className="label">{statusLabel(status)}</span>
           </div>
         ))}
       </div>
@@ -73,7 +75,7 @@ export default function Features({ t, toast, language }) {
             <option value="all">{t('features.all')}</option>
             {statuses.map((status) => (
               <option key={status} value={status}>
-                {status.replace(/_/g, ' ')}
+                {statusLabel(status)}
               </option>
             ))}
           </select>
@@ -89,7 +91,7 @@ export default function Features({ t, toast, language }) {
                   <span className="pill">{feature.category}</span>
                   <span className="pill">phase {feature.phase}</span>
                 </div>
-                <span className={`pill ${TONES[feature.status] || ''}`}>{feature.status.replace(/_/g, ' ')}</span>
+                <span className={`pill ${TONES[feature.status] || ''}`}>{statusLabel(feature.status)}</span>
               </div>
               <div className="faint" style={{ fontSize: '0.84rem' }}>{detail(feature)}</div>
             </div>
