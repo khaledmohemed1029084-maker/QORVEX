@@ -201,7 +201,9 @@ describe('documents and data analysis', () => {
 
     const detail = await call('owner', `/documents/${id}`);
     assert.equal(detail.status, 200);
-    assert.match(detail.body.document.digest.sentences.join(' '), /product|widget/i);
+    assert.ok(detail.body.document.digest.keywords.length >= 1);
+    assert.equal(detail.body.document.meta.table.header.join(','), 'product,qty,revenue');
+    assert.equal(detail.body.document.meta.table.rows.length, 3);
 
     const profile = await call('owner', `/documents/${id}/profile`);
     assert.equal(profile.status, 200);

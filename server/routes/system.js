@@ -121,7 +121,7 @@ export function systemRoutes({ store, auth }) {
   router.get('/admin/audit', auth.requireAdmin, (req, res) => {
     const limit = clampInt(req.query.limit, 1, 500, 100);
     const events = store
-      .all('auditLog')
+      .all('auditLogs')
       .sort((a, b) => String(b.at).localeCompare(String(a.at)))
       .slice(0, limit);
     res.json({ events, total: store.all('auditLogs').length });
